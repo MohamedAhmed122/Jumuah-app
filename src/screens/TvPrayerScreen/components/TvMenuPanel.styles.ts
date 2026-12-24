@@ -8,7 +8,7 @@ export const themedStyles = createThemedStyles((colors) => ({
   },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   hint: { color: colors.textSecondary, fontSize: 22, marginTop: 'auto' },
-  mosqueList: { maxHeight: 372 },
+  mosqueList: { maxHeight: 220 },
   mosqueListContent: { gap: 8 },
   panel: {
     backgroundColor: colors.surface, borderLeftColor: colors.border, borderLeftWidth: 2, bottom: 0, gap: 22,

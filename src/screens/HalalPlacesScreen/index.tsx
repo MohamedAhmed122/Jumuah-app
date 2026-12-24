@@ -1,20 +1,23 @@
 import { Text, View } from 'react-native';
 import { useThemedStyles } from '@src/hooks/useTheme';
+import { BusinessTabs } from './components/BusinessTabs';
+import { CategoryChips } from './components/CategoryChips';
 import { HalalCityModal } from './components/HalalCityModal';
 import { HalalFiltersModal } from './components/HalalFiltersModal';
 import { HalalPlacesHeader } from './components/HalalPlacesHeader';
 import { HalalPlacesList } from './components/HalalPlacesList';
 import { HalalPlacesSearch } from './components/HalalPlacesSearch';
+import { HalalPlacesState } from './components/HalalPlacesState';
 import { useHalalPlacesScreen } from './hooks/HalalPlacesScreen.hooks';
 import { createContainerStyle, themedStyles } from './HalalPlacesScreen.styles';
-import { HalalPlacesState } from './components/HalalPlacesState';
 
 export default function HalalPlacesScreen() {
   const styles = useThemedStyles(themedStyles);
-  const { t, insets, data, city, filtering, placeTypes, filterActive } = useHalalPlacesScreen();
+  const { t, insets, data, city, business, filtering, filterActive, cards } = useHalalPlacesScreen();
   return (
     <View style={[styles.container, createContainerStyle(insets.top)]}>
       <HalalPlacesHeader city={city.selectedCity} onCityPress={city.openCity} t={t} />
+      <BusinessTabs tabs={business.tabs} selected={business.section} onSelect={business.setSection} />
       <HalalPlacesSearch
         search={filtering.search}
         filterActive={filterActive}
@@ -22,23 +25,21 @@ export default function HalalPlacesScreen() {
         onFilterPress={filtering.openFilters}
         t={t}
       />
+      <CategoryChips chips={business.chips} selectedId={business.categoryId} onSelect={business.setCategoryId} />
       <View style={styles.resultHeader}>
-        <Text style={styles.resultCount}>{t('map.results_count', { count: filtering.filteredPlaces.length })}</Text>
-        {filtering.filters.placeType !== 'all' && (
-          <Text style={styles.activeFilter}>{t(`map.${filtering.filters.placeType}`)}</Text>
-        )}
+        <Text style={styles.resultCount}>{t('map.results_count', { count: cards.length })}</Text>
       </View>
       {data.loading ? <HalalPlacesState type="loading" t={t} /> : data.error ? (
         <HalalPlacesState type="error" onRetry={() => data.loadData(true)} t={t} />
       ) : (
-        <HalalPlacesList places={filtering.filteredPlaces} refreshing={data.refreshing} onRefresh={data.refresh} t={t} />
+        <HalalPlacesList places={cards} refreshing={data.refreshing} onRefresh={data.refresh} t={t} />
       )}
       <HalalFiltersModal
         visible={filtering.filterVisible}
         bottomInset={insets.bottom}
         filters={filtering.draftFilters}
         categories={data.categories}
-        placeTypes={placeTypes}
+        showFoodFilters={business.section === 'food'}
         resultCount={filtering.draftCount}
         setFilters={filtering.setDraftFilters}
         onClose={filtering.closeFilters}

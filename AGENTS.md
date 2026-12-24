@@ -13,8 +13,9 @@ Jumuah App is an Expo and React Native application for Muslim communities in Lit
 - Daily prayer times calculated from coordinates or supplied by a preferred mosque.
 - Adhan, Iqama, Jummah, countdown, high-latitude, and short-Asr-window handling.
 - Per-prayer Adhan and reminder preferences.
-- Mosque-specific community announcements with offline fallback.
-- Halal restaurant, grocery, fast-food, and supermarket discovery.
+- Mosque-specific community announcements and weekly classes with offline fallback.
+- Halal & Services discovery: a Food tab (restaurants, fast food, groceries, halal supermarket sections) and an Others tab for Muslim-owned services, each with category chips.
+- Mosque details: about, contacts, facilities, khutbah languages, opening hours, and donation details.
 - Qibla direction using the device magnetometer.
 - Gregorian and Hijri calendars with Islamic events.
 - Local prayer tracking, Qada counters, statistics, and quiz scores.
@@ -35,7 +36,7 @@ Prayer tracking is local. Location is used for prayer calculations, Qibla, and n
 - Axios for backend requests.
 - i18next and react-i18next for translations.
 - date-fns for date operations.
-- Expo Notifications, Location, Sensors, and Splash Screen.
+- Expo Notifications, Location, Sensors, Clipboard, and Splash Screen.
 - React Native Reanimated.
 - React Native Maps.
 
@@ -105,7 +106,7 @@ Route files should be minimal adapters when an implementation lives elsewhere. A
 Tab routes:
 
 - app/(tabs)/index.tsx: prayer home.
-- app/(tabs)/map/index.tsx: Halal places.
+- app/(tabs)/map/index.tsx: Halal & Services.
 - app/(tabs)/community.tsx: community feed.
 - app/(tabs)/quiz.tsx: quiz.
 - app/(tabs)/settings.tsx: settings.
@@ -208,7 +209,7 @@ src/screens currently contains:
 - PrayerScreen: mosque/local prayer data, countdown, logs, warnings, widget sync, and quick actions.
 - CommunityScreen: mosque-scoped announcements and location resolution.
 - AnnouncementDetailScreen: announcement loading and presentation.
-- ItemDetailScreen: mosque and Halal-place details.
+- ItemDetailScreen: mosque details (about, contacts, facilities, opening hours, donation) and business details (gallery, categories, service area, opening hours, contacts, promo code). The Prayer home mosque row opens the mosque detail.
 - SettingsScreen: language, theme, mosque, notification, permission, reset, and logout settings.
 - StatsScreen: statistics, heatmap, weekly chart, and summary cards.
 - TrackerScreen: 30-day history and Qada synchronization.
@@ -295,6 +296,7 @@ Tables:
 - quiz_scores
 - cached_locations
 - cached_announcements
+- tv_snapshots
 
 Keep src/db/schema.ts aligned with SQL initialization and migrations. A schema change must update both layers, preserve existing data, and be tested on fresh installs and upgrades.
 
@@ -302,9 +304,11 @@ Do not casually rename the database, tables, columns, or stored prayer values.
 
 ## API and caches
 
-src/api/client.ts owns the Axios client. Its base URL is EXPO_PUBLIC_API_URL or http://localhost:4000/api. A request interceptor adds the current app language.
+src/api/client.ts owns the Axios client. Its base URL is EXPO_PUBLIC_API_URL or http://localhost:4000/api. A request interceptor adds the current app language unless the request already sets lang.
 
-src/api/locations/ owns location types and endpoints. The location bundle uses a versioned cache, loads mosque and Halal data in parallel, writes the combined bundle, and supports forced refresh.
+src/api/locations/ owns location types and endpoints. The location bundle uses a versioned cache (version 6), loads mosques, every business (/locations/halal with section=all), and business categories in parallel, writes the combined bundle, and supports forced refresh. A failed category request yields an empty list, and the screen then derives categories from the businesses. The Halal & Services screen filters the bundle on the device by section, category, city (including serviceCities and serviceAllLithuania), search, and the Food-only cuisine and price filters, and keeps the server's admin order. Business coordinates are optional; mobile services have none, so distance and directions are shown only when coordinates exist. Opening-hours, contact, and business helpers live in src/api/locations/.
+
+Mosque timetable rows may omit isha. A missing or invalid time keeps the calculator's value, including the high-latitude fallback.
 
 src/api/announcements/ owns feed and detail requests. Feed cache scope is mosqueId:language.
 
@@ -314,6 +318,8 @@ Announcement behavior:
 - Replace cache after a successful request.
 - Use stale cache after network failure.
 - Throw Error('network') if neither source exists.
+
+Announcements carry an optional kind. kind class is a weekly class with classSchedule, classStatus, pausedUntil, cancelledDates, and the server-computed nextSession, which the app never recalculates. announcementClass.utils.ts formats the schedule, status, and cancellation lines used by the phone card, the detail screen, and the TV slide. excerpt, category, and detailTags are optional display fields. The detail endpoint returns 404 for hidden or ended items, and the detail screen then shows a no-longer-available state instead of a cached copy.
 
 Location and announcement caches use SQLite with a 24-hour TTL.
 
@@ -336,7 +342,7 @@ Root bootstrap installs the foreground handler. Root hooks manage hydration, pus
 
 src/notifications/scheduler/ schedules Adhan, ten-minute reminders, and weekly Al-Kahf reminders for up to fourteen days ahead, resolving each day from the mosque timetable or the local calculator. iOS keeps at most 64 pending local notifications, so the plan is trimmed to that budget. The root hook useNotificationScheduleSync reschedules after hydration, on foreground, and when language, coordinates, mosque, or toggles change, and an expo-background-task worker tops up the queue when the app is not opened. All rescheduling runs through one serialized queue.
 
-Announcement navigation requires data.type equal to announcement and a string data.id. Coordinate payload changes across scheduling, registration, backend assumptions, and root navigation.
+Announcement navigation requires data.type equal to announcement and a string data.id. src/notifications/announcementPush/ parses kind, reason, and mosqueIds; the detail opens with a mosqueId from data.mosqueIds, preferring the preferred mosque. A class-ended push opens the Community tab and shows the push title and body instead of the detail. Coordinate payload changes across scheduling, registration, backend assumptions, and root navigation.
 
 ## Qibla
 
@@ -380,9 +386,12 @@ src/device/television.ts exposes isTelevision. On TV, root hydration routes to /
 TvPrayerScreen is the mosque Smart TV display. It renders on a fixed 1920 × 1080 stage scaled to the screen, so design pixel values are used as-is. Its behaviour is pure and tested in isolation:
 
 - TvPrayerScreen.alerts.ts derives the Adhan alert (5 s), Iqama countdown, and Iqama alert (5 s) from the wall clock. The most recent Adhan owns the screen. An Adhan alert and its sound only occur when the display was running before the Adhan; a display switched on mid-countdown goes straight to the countdown. Sunrise never alerts, and Jummah times replace Dhuhr on Fridays.
-- After the Iqama alert, the same clock-derived state continues into Prayer in progress (8 minutes, 12 for Isha) and two rounds of six Adhkar screens with a 5-second break between them (TvPrayerScreen.adhkar.ts and TvPrayerScreen.adhkarTimeline.ts). Events without an Iqama time, such as Jumu'ah today, have no Adhkar. A display switched on mid-way joins at the correct screen. The Arabic text in TvPrayerScreen.adhkar.ts is liturgical content and must not be edited without review.
+- After the Iqama alert, the same clock-derived state continues into Prayer in progress (8 minutes, 12 for Isha) and two rounds of six Adhkar screens with a 5-second break between them (TvPrayerScreen.adhkar.ts and TvPrayerScreen.adhkarTimeline.ts). Jumu'ah takes its Iqama from jummahSchedule.iqamaTimes, paired by index, and then follows the same countdown, Iqama alert, and Adhkar flow. Events without an Iqama time have no Adhkar. A display switched on mid-way joins at the correct screen. The Arabic text in TvPrayerScreen.adhkar.ts is liturgical content and must not be edited without review.
 - TvPrayerScreen.cycle.ts runs the announcement cycle: 5 minutes of prayer times, then each announcement once for the configured seconds. The prayer timer pauses while the menu is open, and any alert resets the cycle.
-- Prayer times come from the mosque timetable for today and tomorrow, keeping the last good response when a refresh fails, with the calculator as fallback. Announcements use the feed cache with forced refresh. Both refresh hourly, and a failed refresh shows the offline indicator.
+- The display is offline-first. src/api/tvOffline/ stores mosques, announcements, and the mosque timetable in the tv_snapshots table, one row per key, written with a single upsert. Mosques and announcements are saved in every app language. The timetable request covers yesterday through 366 days ahead. The screen always renders from the saved rows, which never expire, with the calculator as fallback for days without a saved timetable.
+- One sync runs at start, on mosque change, hourly, every minute after a failure, and from Sync now in the settings menu. A failed response, an empty mosque list, or an empty timetable never replaces saved data; an empty announcement feed does. The menu shows the last full sync and the last saved timetable day, in the warning colour when fewer than 30 days remain, and the header shows the offline indicator after a failed or partial sync.
+- announcementVisibility.utils.ts applies the server's visibility rules on the device so announcements expire while offline. A class whose saved next session or pause date has passed shows only its schedule; nextSession is never recalculated.
+- A slide uses category, excerpt, and detailTags when present, falling back to Class, Event, or Announcement, the stripped description, and derived schedule, date, and location chips. The header warns when the device timezone differs from the mosque timezone.
 - The settings menu persists language, mosque, theme, tvAnnouncementsEnabled, and tvAnnouncementSeconds through the settings store. Every control is a focusable Pressable with a visible focus ring, Back closes the menu, and controls behind the menu are not focusable.
 - Alert sounds are bundled WAV files played with expo-audio. The expo-audio plugin is configured without microphone access and the media-playback foreground-service permission is blocked.
 
@@ -397,7 +406,7 @@ The app has a dark theme and a light theme. constants/Colors.ts exports DarkColo
 - Style files export `themedStyles = createThemedStyles((colors) => ({ ... }))`, which precomputes one StyleSheet per theme at module load. Components call `useThemedStyles(themedStyles)` inside the function body.
 - Style factories that need colors take `colors: ThemeColors` as their first parameter. Components pass the result of `useThemeColors()`.
 - Icon, tint, placeholder, and other prop colors come from `useThemeColors()` in the component. Never import a palette directly into UI code.
-- Use onAccent for text or icons drawn on an accent fill, accentTint and accentRing for translucent accent washes, textMuted for faint text, and switchThumb for Switch thumbs. prayerName, prayerTime, iqamaTime, iconOn, iconOnSoft, iconMuted, and tabPill exist because the light design uses near-black text and muted icons where the dark design uses green; they resolve to the original dark values in the dark palette. selectedFill is the tinted background of a selected option, and inverseAlertBackground, inverseAlertText, and inverseAlertAccent draw the TV Iqama alert in the opposite theme's colours. Both palettes must define every ThemeColors key.
+- Use onAccent for text or icons drawn on an accent fill, accentTint and accentRing for translucent accent washes, textMuted for faint text, and switchThumb for Switch thumbs. prayerName, prayerTime, iqamaTime, iconOn, iconOnSoft, iconMuted, and tabPill exist because the light design uses near-black text and muted icons where the dark design uses green; they resolve to the original dark values in the dark palette. warning colours paused or on-hold states and the TV timezone warning. selectedFill is the tinted background of a selected option, and inverseAlertBackground, inverseAlertText, and inverseAlertAccent draw the TV Iqama alert in the opposite theme's colours. Both palettes must define every ThemeColors key.
 - Reuse tokens instead of equivalent hardcoded values.
 - Preserve the dark visual language as the dark theme and keep the light theme on the same token contract.
 - Preserve safe areas.

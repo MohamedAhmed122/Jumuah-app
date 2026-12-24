@@ -32,3 +32,9 @@ export const cachedAnnouncements = sqliteTable('cached_announcements', {
   data: text('data').notNull(),
   fetchedAt: text('fetched_at').notNull(),
 });
+
+export const tvSnapshots = sqliteTable('tv_snapshots', {
+  key: text('key').primaryKey(),
+  data: text('data').notNull(),
+  fetchedAt: text('fetched_at').notNull(),
+});

@@ -1,6 +1,6 @@
 import type { PrayerName } from '@constants/prayerMethods';
 import type { PrayerTimes } from '@src/prayer/calculator';
-import type { IqamaTimes } from '@src/prayer/mosqueTimes';
+import type { IqamaTimes, JummahSession } from '@src/prayer/mosqueTimes';
 import type { TvAdhkarPosition } from './TvPrayerScreen.adhkar.types';
 
 export type TvPrayerKey = PrayerName | 'sunrise' | 'jummah';
@@ -11,7 +11,7 @@ export interface TvDay {
   date: Date;
   times: PrayerTimes;
   iqamaTimes: IqamaTimes;
-  jummahTimes: Date[];
+  jummahSessions: JummahSession[];
 }
 
 export interface TvAlertEvent {
@@ -70,6 +70,7 @@ export interface TvHeaderView {
   clock: string;
   seconds: string;
   offline: boolean;
+  timezoneWarning: string | null;
 }
 
 export interface TvCardView {

@@ -14,7 +14,7 @@ export function useAnnouncementDetailScreen() {
     insets,
     data,
     actions,
-    paragraphs: getAnnouncementParagraphs(data.announcement?.descriptionHtml),
+    paragraphs: getAnnouncementParagraphs(data.announcement?.descriptionHtml, data.announcement?.excerpt),
     formattedEndDate: data.announcement?.endDate
       ? formatAnnouncementDate(data.announcement.endDate)
       : undefined,

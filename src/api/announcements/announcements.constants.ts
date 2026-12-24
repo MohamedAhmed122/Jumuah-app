@@ -4,3 +4,5 @@ export const ANNOUNCEMENT_ENDPOINTS = {
 } as const;
 
 export const ANNOUNCEMENT_NETWORK_ERROR = 'network';
+
+export { WEEKDAYS as CLASS_WEEKDAYS } from '../weekdays';

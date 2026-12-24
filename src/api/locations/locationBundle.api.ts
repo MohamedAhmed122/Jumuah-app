@@ -2,13 +2,15 @@ import type { AppLanguage } from "@src/i18n/languages";
 import { useSettingsStore } from "@src/stores/settingsStore";
 import { readLocationsCache, writeLocationsCache } from "../cache";
 import { apiClient } from "../client";
+import { fetchBusinessCategories } from "./businessCategories.api";
 import {
+  BUSINESS_SECTION_ALL,
   LOCATION_CACHE_VERSION,
   LOCATION_ENDPOINTS,
 } from "./locations.constants";
+import type { Business, BusinessCategory } from "./business.types";
 import type {
   CachedLocationBundle,
-  HalalPlace,
   LocationBundle,
   Mosque,
 } from "./locations.types";
@@ -28,13 +30,15 @@ export async function fetchLocationBundle(
       return cached.bundle;
   }
 
-  const [mosqueResponse, halalResponse] = await Promise.all([
+  const [mosqueResponse, halalResponse, categories] = await Promise.all([
     apiClient.get<Mosque[]>(LOCATION_ENDPOINTS.mosques),
-    apiClient.get<HalalPlace[]>(LOCATION_ENDPOINTS.halal, {
-      params: { lang: language },
+    apiClient.get<Business[]>(LOCATION_ENDPOINTS.halal, {
+      params: { lang: language, section: BUSINESS_SECTION_ALL },
     }),
+    fetchBusinessCategories(language).catch((): BusinessCategory[] => []),
   ]);
   const bundle: LocationBundle = {
+    businessCategories: categories,
     halal: Array.isArray(halalResponse.data) ? halalResponse.data : [],
     mosques: Array.isArray(mosqueResponse.data) ? mosqueResponse.data : [],
   };

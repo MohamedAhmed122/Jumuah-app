@@ -27,6 +27,7 @@ export interface ThemeColors {
   textMuted: string;
   textPrimary: string;
   textSecondary: string;
+  warning: string;
 }
 
 export const DarkColors: ThemeColors = {
@@ -56,6 +57,7 @@ export const DarkColors: ThemeColors = {
   textMuted: 'rgba(240,255,244,0.5)',
   textPrimary: '#F0FFF4',
   textSecondary: '#86EFAC',
+  warning: '#FBBF24',
 };
 
 export const LightColors: ThemeColors = {
@@ -85,6 +87,7 @@ export const LightColors: ThemeColors = {
   textMuted: 'rgba(16,36,26,0.5)',
   textPrimary: '#10241A',
   textSecondary: '#4A6656',
+  warning: '#A16207',
 };
 
 export const ThemePalettes: Record<ThemeName, ThemeColors> = {

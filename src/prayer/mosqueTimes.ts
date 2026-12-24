@@ -29,7 +29,8 @@ export function applyMosquePrayerTimes(
   let appliedCount = 0;
 
   for (const prayer of PRAYER_NAMES) {
-    const override = timeStringToDate(date, times[prayer]);
+    const time = times[prayer];
+    const override = time ? timeStringToDate(date, time) : null;
     if (!override) continue;
     resolved[prayer] = override;
     appliedCount += 1;
@@ -71,7 +72,12 @@ export function calculateIqamaTimes(
   return resolved;
 }
 
-export function getActiveJummahTimes(mosque: Mosque | null, date: Date): Date[] {
+export interface JummahSession {
+  adhan: Date;
+  iqama: Date | null;
+}
+
+export function getActiveJummahSessions(mosque: Mosque | null, date: Date): JummahSession[] {
   if (date.getDay() !== 5) return [];
 
   const schedule = mosque?.jummahSchedule;
@@ -83,8 +89,19 @@ export function getActiveJummahTimes(mosque: Mosque | null, date: Date): Date[] 
     if (dateKey < schedule.startDate || dateKey > schedule.endDate) return [];
   }
 
+  const iqamaTimes = schedule.iqamaTimes?.length === schedule.times.length ? schedule.iqamaTimes : [];
   return schedule.times
-    .map((time) => timeStringToDate(date, time))
-    .filter((time): time is Date => time !== null)
-    .sort((a, b) => a.getTime() - b.getTime());
+    .map((time, index): JummahSession | null => {
+      const adhan = timeStringToDate(date, time);
+      if (!adhan) return null;
+      const iqamaTime = iqamaTimes[index];
+      const iqama = iqamaTime ? timeStringToDate(date, iqamaTime) : null;
+      return { adhan, iqama: iqama && iqama.getTime() > adhan.getTime() ? iqama : null };
+    })
+    .filter((session): session is JummahSession => session !== null)
+    .sort((a, b) => a.adhan.getTime() - b.adhan.getTime());
+}
+
+export function getActiveJummahTimes(mosque: Mosque | null, date: Date): Date[] {
+  return getActiveJummahSessions(mosque, date).map((session) => session.adhan);
 }

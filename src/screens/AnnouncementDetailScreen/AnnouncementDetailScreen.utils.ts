@@ -9,10 +9,10 @@ export function formatAnnouncementDate(date: string): string {
   }
 }
 
-export function getAnnouncementParagraphs(html?: string): string[] {
-  if (!html) return [];
-  return announcementPlainText(html)
-    .split(/\n\n+/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
+export function getAnnouncementParagraphs(html?: string, excerpt?: string): string[] {
+  const paragraphs = html
+    ? announcementPlainText(html).split(/\n\n+/).map((paragraph) => paragraph.trim()).filter(Boolean)
+    : [];
+  if (paragraphs.length > 0) return paragraphs;
+  return excerpt?.trim() ? [excerpt.trim()] : [];
 }

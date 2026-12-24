@@ -9,7 +9,7 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   const lang = useSettingsStore.getState().appLanguage;
-  config.params = { ...config.params, lang };
+  config.params = { lang, ...config.params };
   return config;
 });
 

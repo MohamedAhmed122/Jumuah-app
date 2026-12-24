@@ -23,6 +23,10 @@ export const themedStyles = createThemedStyles((colors) => ({
     paddingHorizontal: 5, paddingVertical: 2, borderRadius: 7,
   },
   pinnedText: { fontSize: 10, fontWeight: '800', color: colors.onAccent, textTransform: 'uppercase' },
+  category: {
+    fontSize: 10, fontWeight: '800', color: colors.accent, textTransform: 'uppercase',
+    backgroundColor: colors.accentTint, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 7, overflow: 'hidden',
+  },
   event: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   eventText: { fontSize: 10, color: colors.accent, fontWeight: '600' },
   title: { fontSize: 14, fontWeight: '700', color: colors.textPrimary, lineHeight: 18 },

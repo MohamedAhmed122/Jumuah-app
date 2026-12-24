@@ -1,6 +1,5 @@
 import { format } from 'date-fns';
-import type { AppLanguage } from '@src/i18n/languages';
-import { DATE_LOCALES } from './TvPrayerScreen.constants';
+import { DATE_LOCALES, type AppLanguage } from '@src/i18n/languages';
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -38,4 +37,16 @@ export function formatShortDate(date: Date, language: AppLanguage): string {
 export function toPercent(part: number, whole: number): number {
   if (whole <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((part / whole) * 100)));
+}
+
+export function deviceTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
+
+export function mismatchedTimeZone(mosqueTimeZone: string | undefined, deviceZone: string | null): boolean {
+  return !!mosqueTimeZone && !!deviceZone && mosqueTimeZone !== deviceZone;
 }

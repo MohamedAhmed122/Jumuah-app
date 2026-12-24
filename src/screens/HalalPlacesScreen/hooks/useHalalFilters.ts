@@ -1,27 +1,32 @@
 import { useMemo, useState } from 'react';
-import type { HalalPlace } from '@src/api/locations';
+import type { BusinessSection, HalalPlace } from '@src/api/locations';
 import { DEFAULT_FILTERS } from '../HalalPlacesScreen.constants';
 import type { Filters } from '../HalalPlacesScreen.types';
-import { matchesFilters, searchPlaces, sortPlacesByDistance } from '../HalalPlacesScreen.utils';
+import { matchesFilters, queryPlaces, withDistance } from '../HalalPlacesScreen.utils';
 
-export function useHalalFilters(
-  places: HalalPlace[], selectedCity: string, coords: { lat: number; lng: number },
-) {
+interface Scope {
+  categoryId: string | null;
+  city: string;
+  coords: { lat: number; lng: number };
+  section: BusinessSection;
+}
+
+export function useHalalFilters(places: HalalPlace[], { categoryId, city, coords, section }: Scope) {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [draftFilters, setDraftFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [filterVisible, setFilterVisible] = useState(false);
   const basePlaces = useMemo(
-    () => searchPlaces(places, selectedCity, search),
-    [places, search, selectedCity],
+    () => queryPlaces(places, { section, categoryId, city, search }),
+    [places, section, categoryId, city, search],
   );
   const filteredPlaces = useMemo(
-    () => sortPlacesByDistance(basePlaces, filters, coords),
-    [basePlaces, filters, coords],
+    () => withDistance(basePlaces.filter((place) => matchesFilters(place, filters, section)), coords),
+    [basePlaces, filters, section, coords],
   );
   const draftCount = useMemo(
-    () => basePlaces.filter((place) => matchesFilters(place, draftFilters)).length,
-    [basePlaces, draftFilters],
+    () => basePlaces.filter((place) => matchesFilters(place, draftFilters, section)).length,
+    [basePlaces, draftFilters, section],
   );
 
   const openFilters = () => {

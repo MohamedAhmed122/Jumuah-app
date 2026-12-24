@@ -2,18 +2,17 @@ import { Switch, Text, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import { useThemeColors, useThemedStyles } from '@src/hooks/useTheme';
 import type { Filters, SetFilters } from '../HalalPlacesScreen.types';
-import { supportsFoodFilters } from '../HalalPlacesScreen.utils';
 import { PriceRangeSlider } from './PriceRangeSlider';
 import { createTrackColors, themedFilterStyles as themedStyles } from './HalalFiltersModal.styles';
 
-interface Props { filters: Filters; setFilters: SetFilters; t: TFunction }
+interface Props { filters: Filters; setFilters: SetFilters; showFoodFilters: boolean; leadingDivider: boolean; t: TFunction }
 
-export function FilterPreferences({ filters, setFilters, t }: Props) {
+export function FilterPreferences({ filters, setFilters, showFoodFilters, leadingDivider, t }: Props) {
   const styles = useThemedStyles(themedStyles);
   const colors = useThemeColors();
   return (
     <>
-      <View style={styles.divider} />
+      {leadingDivider && <View style={styles.divider} />}
       <View style={styles.switchRow}>
         <View>
           <Text style={styles.sectionTitle}>{t('map.discount_available')}</Text>
@@ -26,7 +25,7 @@ export function FilterPreferences({ filters, setFilters, t }: Props) {
           thumbColor={filters.discountOnly ? colors.accent : colors.textSecondary}
         />
       </View>
-      {supportsFoodFilters(filters.placeType) && (
+      {showFoodFilters && (
         <>
           <View style={styles.divider} />
           <View style={styles.priceHeader}>

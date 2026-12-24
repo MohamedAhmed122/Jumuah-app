@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getActiveJummahTimes } from '@src/prayer/mosqueTimes';
@@ -51,6 +52,10 @@ export function usePrayerScreen() {
     setRefreshing(true);
     prayerData.refresh();
   }, [prayerData.refresh]);
+  const mosqueId = prayerData.mosque?.id;
+  const openMosque = useCallback(() => {
+    if (mosqueId) router.push({ pathname: '/item/[type]/[id]', params: { type: 'mosque', id: mosqueId } });
+  }, [mosqueId]);
   const gregorianDate = new Date().toLocaleDateString(undefined, {
     weekday: 'short', month: 'short', day: 'numeric',
   });
@@ -58,6 +63,6 @@ export function usePrayerScreen() {
   return {
     t, insets, settings, prayerData, prayerLogs, warnings, refreshing, refresh,
     hijriDate, gregorianDate, jummahTimes, activePrayer,
-    nextPrayer, countdown,
+    nextPrayer, countdown, openMosque,
   };
 }

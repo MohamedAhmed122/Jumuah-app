@@ -7,6 +7,7 @@ import { TvFocusable } from './TvFocusable';
 import { themedStyles } from './TvMenuPanel.styles';
 import { TvMenuSection } from './TvMenuSection';
 import { TvOption } from './TvOption';
+import { TvSyncRow } from './TvSyncRow';
 
 interface Props {
   options: TvMenuOptions;
@@ -68,6 +69,9 @@ export function TvMenuPanel({ options, onClose }: Props) {
         </View>
         <TvMenuSection icon="timer-outline" title={`5 · ${t('tv.announcement_time')}`} disabled={!options.duration.enabled}>
           <TvDurationStepper {...options.duration} />
+        </TvMenuSection>
+        <TvMenuSection icon="cloud-sync-outline" title={`6 · ${t('tv.sync')}`}>
+          <TvSyncRow {...options.sync} />
         </TvMenuSection>
         <Text style={styles.hint}>{t('tv.remote_hint')}</Text>
       </View>

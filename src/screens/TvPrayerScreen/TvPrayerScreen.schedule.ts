@@ -9,9 +9,9 @@ function dayKey(day: TvDay): string {
 export function buildAlertEvents(day: TvDay): TvAlertEvent[] {
   const key = dayKey(day);
   const events = PRAYER_NAMES.flatMap((prayer): TvAlertEvent[] => {
-    if (prayer === 'dhuhr' && day.jummahTimes.length > 0) {
-      return day.jummahTimes.map((time, index) => ({
-        key: `${key}:jummah:${index}`, name: 'jummah' as const, adhan: time, iqama: null,
+    if (prayer === 'dhuhr' && day.jummahSessions.length > 0) {
+      return day.jummahSessions.map((session, index) => ({
+        key: `${key}:jummah:${index}`, name: 'jummah' as const, adhan: session.adhan, iqama: session.iqama,
       }));
     }
     return [{ key: `${key}:${prayer}`, name: prayer, adhan: day.times[prayer], iqama: day.iqamaTimes[prayer] ?? null }];
@@ -22,8 +22,8 @@ export function buildAlertEvents(day: TvDay): TvAlertEvent[] {
 export function buildPrayerCards(day: TvDay): TvPrayerCard[] {
   const key = dayKey(day);
   const cards: TvPrayerCard[] = PRAYER_NAMES.map((prayer) => {
-    if (prayer === 'dhuhr' && day.jummahTimes.length > 0) {
-      const [first, ...later] = day.jummahTimes;
+    if (prayer === 'dhuhr' && day.jummahSessions.length > 0) {
+      const [first, ...later] = day.jummahSessions.map((session) => session.adhan);
       return {
         key: `${key}:jummah`, name: 'jummah', primary: first, primaryKind: 'adhan',
         secondary: later, secondaryKind: later.length > 0 ? 'jummah' : null,

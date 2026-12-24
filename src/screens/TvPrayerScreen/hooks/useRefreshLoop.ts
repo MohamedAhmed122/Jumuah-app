@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import { DATA_REFRESH_MS, DATA_RETRY_MS } from '../TvPrayerScreen.constants';
 
-export function useRefreshLoop(load: (isActive: () => boolean) => Promise<boolean>, enabled: boolean) {
+export function useRefreshLoop(load: (isActive: () => boolean) => Promise<boolean>, runKey: number) {
   useEffect(() => {
-    if (!enabled) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     const run = async () => {
@@ -15,5 +14,5 @@ export function useRefreshLoop(load: (isActive: () => boolean) => Promise<boolea
       active = false;
       clearTimeout(timer);
     };
-  }, [load, enabled]);
+  }, [load, runKey]);
 }

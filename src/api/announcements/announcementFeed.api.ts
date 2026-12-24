@@ -10,6 +10,15 @@ import type {
   CachedAnnouncementFeed,
 } from './announcements.types';
 
+export async function fetchAnnouncementFeed(ids: string[], language: AppLanguage): Promise<Announcement[]> {
+  const response = await apiClient.get<Announcement[]>(ANNOUNCEMENT_ENDPOINTS.feed, {
+    params: ids.length === 1
+      ? { mosqueId: ids[0], lang: language }
+      : { mosqueIds: ids.join(','), lang: language },
+  });
+  return response.data;
+}
+
 export async function fetchAnnouncementsCached(
   mosqueIds: string | string[],
   language: AppLanguage,
@@ -23,16 +32,12 @@ export async function fetchAnnouncementsCached(
   }
 
   try {
-    const response = await apiClient.get<Announcement[]>(ANNOUNCEMENT_ENDPOINTS.feed, {
-      params: ids.length === 1
-        ? { mosqueId: ids[0], lang: language }
-        : { mosqueIds: ids.join(','), lang: language },
-    });
+    const announcements = await fetchAnnouncementFeed(ids, language);
     await writeAnnouncementsCache<CachedAnnouncementFeed>({
       scope: getAnnouncementCacheScope(scopeId, language),
-      announcements: response.data,
+      announcements,
     });
-    return { announcements: response.data, fromCache: false };
+    return { announcements, fromCache: false };
   } catch {
     const stale = await readScopedAnnouncementCache(scopeId, language, true);
     if (stale) return { announcements: stale, fromCache: true };

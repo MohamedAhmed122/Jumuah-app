@@ -23,7 +23,7 @@ export default function PrayerScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={screen.refreshing} onRefresh={screen.refresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
-        <MosqueSource mosque={prayerData.mosque} source={prayerData.source} t={t} />
+        <MosqueSource mosque={prayerData.mosque} source={prayerData.source} onPress={screen.openMosque} t={t} />
         <PrayerWarnings
           times={prayerData.times}
           showHighLatitude={warnings.showHighLatitude}

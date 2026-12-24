@@ -16,7 +16,7 @@ export function HalalPlacesHeader({ city, onCityPress, t }: Props) {
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.eyebrow}>{t('map.halal_food')}</Text>
+        <Text style={styles.eyebrow}>{t('places.eyebrow')}</Text>
         <Text style={styles.title}>{t('map.places_title')}</Text>
       </View>
       <TouchableOpacity style={styles.cityButton} onPress={onCityPress}>

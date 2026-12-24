@@ -2,9 +2,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import { useThemeColors, useThemedStyles } from '@src/hooks/useTheme';
+import type { AnnouncementStateType } from '../AnnouncementDetailScreen.types';
 import { themedStyles } from './AnnouncementState.styles';
 
-interface Props { type: 'loading' | 'error'; onBack: () => void; t: TFunction }
+interface Props { type: AnnouncementStateType; onBack: () => void; t: TFunction }
 
 export function AnnouncementState({ type, onBack, t }: Props) {
   const styles = useThemedStyles(themedStyles);
@@ -14,8 +15,12 @@ export function AnnouncementState({ type, onBack, t }: Props) {
   }
   return (
     <View style={styles.centered}>
-      <MaterialCommunityIcons name="wifi-off" size={44} color={colors.textSecondary} />
-      <Text style={styles.error}>{t('errors.network')}</Text>
+      <MaterialCommunityIcons
+        name={type === 'missing' ? 'calendar-remove-outline' : 'wifi-off'}
+        size={44}
+        color={colors.textSecondary}
+      />
+      <Text style={styles.error}>{t(type === 'missing' ? 'community.no_longer_available' : 'errors.network')}</Text>
       <TouchableOpacity style={styles.button} onPress={onBack}>
         <Text style={styles.buttonText}>← {t('community.announcements')}</Text>
       </TouchableOpacity>

@@ -1,9 +1,13 @@
-import type { HalalPlace } from '@src/api/locations';
-import type { Filters, HalalPlaceResult, PlaceType } from './HalalPlacesScreen.types';
-
-export function supportsFoodFilters(placeType: PlaceType): boolean {
-  return placeType === 'restaurant' || placeType === 'fast_food';
-}
+import {
+  businessCategoryNames,
+  businessSections,
+  hasCoordinates,
+  servesCity,
+  type BusinessSection,
+  type HalalPlace,
+} from '@src/api/locations';
+import { PRICE_MAX, PRICE_MIN } from './HalalPlacesScreen.constants';
+import type { BusinessQuery, Filters, HalalPlaceResult } from './HalalPlacesScreen.types';
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const radius = 6371;
@@ -18,42 +22,48 @@ export function plainText(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-export function isOpenNow(hours?: string): boolean | null {
-  if (!hours) return null;
-  const match = hours.match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
-  if (!match) return null;
-  const [, openHour, openMinute, closeHour, closeMinute] = match.map(Number);
-  const current = new Date().getHours() * 60 + new Date().getMinutes();
-  return current >= openHour * 60 + openMinute && current < closeHour * 60 + closeMinute;
+export function isPriceFiltered(filters: Filters): boolean {
+  return filters.minPrice > PRICE_MIN || filters.maxPrice < PRICE_MAX;
 }
 
-export function matchesFilters(place: HalalPlace, filters: Filters): boolean {
-  if (filters.placeType !== 'all' && place.category !== filters.placeType) return false;
+export function matchesFilters(place: HalalPlace, filters: Filters, section: BusinessSection): boolean {
+  if (filters.discountOnly && !(place.discountPercent && place.discountPercent > 0)) return false;
+  if (section !== 'food') return true;
   const categories = new Set((place.foodCategories ?? []).map((item) => item.toLocaleLowerCase()));
   if (!filters.foodCategories.every((item) => categories.has(item.toLocaleLowerCase()))) return false;
-  if (filters.discountOnly && !(place.discountPercent && place.discountPercent > 0)) return false;
-  if (!supportsFoodFilters(filters.placeType)) return true;
+  if (!isPriceFiltered(filters)) return true;
   return place.averageMealCost != null
     && place.averageMealCost >= filters.minPrice
     && place.averageMealCost <= filters.maxPrice;
 }
 
-export function searchPlaces(places: HalalPlace[], city: string, search: string): HalalPlace[] {
-  const query = search.trim().toLocaleLowerCase();
-  return places.filter((place) => !city || place.city === city).filter((place) => {
-    if (!query) return true;
-    return [place.name, place.address, place.city, plainText(place.descriptionHtml), ...(place.foodCategories ?? [])]
-      .some((value) => value?.toLocaleLowerCase().includes(query));
-  });
+function inCategory(place: HalalPlace, categoryId: string | null): boolean {
+  if (!categoryId) return true;
+  return (place.categoryIds ?? []).includes(categoryId)
+    || (place.categories ?? []).some((category) => category.id === categoryId);
 }
 
-export function sortPlacesByDistance(
-  places: HalalPlace[], filters: Filters, coords: { lat: number; lng: number },
-): HalalPlaceResult[] {
-  return places.filter((place) => matchesFilters(place, filters)).map((place) => ({
+function matchesSearch(place: HalalPlace, query: string): boolean {
+  if (!query) return true;
+  return [
+    place.name, place.address, place.city, plainText(place.descriptionHtml),
+    ...(place.foodCategories ?? []), ...businessCategoryNames(place), ...(place.serviceCities ?? []),
+  ].some((value) => value?.toLocaleLowerCase().includes(query));
+}
+
+export function queryPlaces(places: HalalPlace[], query: BusinessQuery): HalalPlace[] {
+  const search = query.search.trim().toLocaleLowerCase();
+  return places.filter((place) => businessSections(place).includes(query.section)
+    && inCategory(place, query.categoryId)
+    && servesCity(place, query.city)
+    && matchesSearch(place, search));
+}
+
+export function withDistance(places: HalalPlace[], coords: { lat: number; lng: number }): HalalPlaceResult[] {
+  return places.map((place) => ({
     ...place,
-    distanceKm: haversineKm(coords.lat, coords.lng, place.lat, place.lng),
-  })).sort((a, b) => a.distanceKm - b.distanceKm);
+    distanceKm: hasCoordinates(place) ? haversineKm(coords.lat, coords.lng, place.lat, place.lng) : null,
+  }));
 }
 
 export function fallbackCity(cities: string[]): string {

@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchHalalCategories, fetchLocationBundle, type HalalPlace } from '@src/api/locations';
+import {
+  fetchHalalCategories,
+  fetchLocationBundle,
+  type BusinessCategory,
+  type HalalPlace,
+} from '@src/api/locations';
 import { useSettingsStore } from '@src/stores/settingsStore';
 
 export function useHalalPlacesData() {
   const language = useSettingsStore((state) => state.appLanguage);
   const [places, setPlaces] = useState<HalalPlace[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+  const [businessCategories, setBusinessCategories] = useState<BusinessCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
@@ -18,6 +24,7 @@ export function useHalalPlacesData() {
         fetchHalalCategories().catch(() => []),
       ]);
       setPlaces(bundle.halal);
+      setBusinessCategories(bundle.businessCategories);
       setCategories([...new Set([
         ...remoteCategories,
         ...bundle.halal.flatMap((place) => place.foodCategories ?? []),
@@ -37,5 +44,5 @@ export function useHalalPlacesData() {
     void loadData(true);
   }, [loadData]);
 
-  return { places, categories, loading, refreshing, error, loadData, refresh };
+  return { places, categories, businessCategories, loading, refreshing, error, loadData, refresh };
 }

@@ -9,16 +9,13 @@ export const PRAYER_SCREEN_DURATION_MS = 5 * 60 * 1000;
 export const SLIDE_TRANSITION_MS = 900;
 export const DATA_REFRESH_MS = 60 * 60 * 1000;
 export const DATA_RETRY_MS = 60 * 1000;
+export const SYNC_CONFIRMATION_MS = 4000;
+export const TIMETABLE_WARNING_DAYS = 30;
+export const VISIBILITY_CHECK_MS = 60 * 1000;
 export const MAX_TICK_DELTA_MS = 5000;
 export const SCHEDULE_ANCHOR_HOUR = 12;
 
 export const KEEP_AWAKE_TAG = 'tv-prayer-display';
-
-export const DATE_LOCALES: Record<AppLanguage, string> = {
-  en: 'en-GB',
-  lt: 'lt-LT',
-  ru: 'ru-RU',
-};
 
 export const TV_LANGUAGES: { language: AppLanguage; label: string }[] = [
   { language: 'en', label: 'English' },

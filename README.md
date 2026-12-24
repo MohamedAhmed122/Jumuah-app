@@ -36,19 +36,25 @@ The community feed is connected to the user's preferred mosque, helping people r
 - Displays localized content according to the selected app language.
 - Highlights pinned announcements so important and recent updates appear first.
 - Shows event dates and whether an event takes place inside a mosque or at an outside location.
+- Shows weekly classes with their schedule, the next class, on-hold periods, and cancelled days.
 - Keeps recent announcements available when the device is temporarily offline.
 - Supports push notifications for new mosque announcements.
 - Opens the full announcement directly when the user taps its notification.
 
-## Halal places discovery
+## Halal & Services
 
-The Halal screen helps users find restaurants, fast food, groceries, and halal supermarket sections across Lithuania.
+The Halal & Services screen helps users find halal food and Muslim-owned services across Lithuania.
 
-- Selects the nearest available city from the user's location and remembers manual city choices.
-- Searches by place name, address, description, or food category.
-- Filters by place type, restaurant category, active discounts, and average meal price.
+- Splits businesses into a Food tab and an Others tab, each with category chips.
+- Selects the nearest available city from the user's location and remembers manual city choices, including services that travel to that city or cover all of Lithuania.
+- Searches by name, address, description, category, or food category.
+- Filters food places by cuisine and average meal price, and any business by active discounts.
 - Displays photos, distance, opening information, average price, discounts, and promo codes.
-- Opens a detailed place page with directions and contact information.
+- Opens a detail page with a photo gallery, opening hours, service area, contact buttons including WhatsApp, a copyable promo code, and directions when the business has an address.
+
+## Mosque details
+
+Tapping the mosque on the prayer screen opens its details: a description, contact buttons, facilities, khutbah languages, weekly opening hours with today highlighted, and a donation section with a copyable IBAN and an online donation link. Sections without data stay hidden.
 
 ## Prayer tracking
 

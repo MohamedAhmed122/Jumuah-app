@@ -8,6 +8,12 @@ export const LANGUAGE_LABELS: Record<AppLanguage, string> = {
   lt: '🇱🇹 Lietuvių',
 };
 
+export const DATE_LOCALES: Record<AppLanguage, string> = {
+  en: 'en-GB',
+  lt: 'lt-LT',
+  ru: 'ru-RU',
+};
+
 export function isAppLanguage(value: string | null): value is AppLanguage {
   return value === 'en' || value === 'ru' || value === 'lt';
 }

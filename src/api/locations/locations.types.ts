@@ -1,25 +1,70 @@
 import type { PrayerName } from "@constants/prayerMethods";
 import type { AppLanguage } from "@src/i18n/languages";
+import type { Weekday } from "../weekdays";
+import type { Business, BusinessCategory } from "./business.types";
 
-export interface Mosque {
+export type Facility =
+  | "parking"
+  | "sisters-area"
+  | "wudu"
+  | "wheelchair"
+  | "library"
+  | "kids-area"
+  | "classes"
+  | "funeral-services";
+
+export type KhutbahLanguage = "ar" | "lt" | "en" | "ru" | "tr";
+
+export interface OpeningPeriod {
+  close: string;
+  open: string;
+}
+
+export type OpeningHours = Partial<Record<Weekday, OpeningPeriod>>;
+
+export interface ContactLinks {
+  email?: string;
+  facebook?: string;
+  instagram?: string;
+  phone?: string;
+  website?: string;
+  whatsapp?: string;
+}
+
+export interface MosqueDonation {
+  iban?: string;
+  note?: string;
+  paymentUrl?: string;
+  recipient?: string;
+}
+
+export interface JummahSchedule {
+  allFridays: boolean;
+  endDate?: string;
+  iqamaTimes?: string[];
+  startDate?: string;
+  times: string[];
+}
+
+export interface Mosque extends Omit<ContactLinks, "whatsapp"> {
   address: string;
   city: string;
+  descriptionHtml?: string;
+  donation?: MosqueDonation;
+  facilities?: string[];
   hours?: string;
   id: string;
   image?: string;
   iqamaOffsets?: Partial<Record<PrayerName, number>>;
   iqamaTimes?: Partial<Record<PrayerName, string>>;
-  jummahSchedule?: {
-    allFridays: boolean;
-    endDate?: string;
-    startDate?: string;
-    times: string[];
-  };
+  jummahSchedule?: JummahSchedule;
   jumuahTimes?: { first?: string; second?: string };
+  khutbahLanguages?: string[];
   lat: number;
   lng: number;
   name: string;
-  phone?: string;
+  openingHours?: OpeningHours;
+  timezone?: string;
 }
 
 export interface MosquePrayerTime {
@@ -30,32 +75,14 @@ export interface MosquePrayerTime {
     asr: string;
     dhuhr: string;
     fajr: string;
-    isha: string;
+    isha?: string;
     maghrib: string;
   };
 }
 
-export interface HalalPlace {
-  address: string;
-  averageMealCost?: number;
-  category: "restaurant" | "grocery" | "fast_food" | "supermarket_halal";
-  city: string;
-  country: string;
-  descriptionHtml: string;
-  discountPercent?: number;
-  foodCategories?: string[];
-  hours?: string;
-  id: string;
-  image: string;
-  lat: number;
-  lng: number;
-  name: string;
-  phone?: string;
-  promoCode?: string;
-}
-
 export interface LocationBundle {
-  halal: HalalPlace[];
+  businessCategories: BusinessCategory[];
+  halal: Business[];
   mosques: Mosque[];
 }
 

@@ -13,5 +13,4 @@ export const themedStyles = createThemedStyles((colors) => ({
     paddingHorizontal: 18, marginBottom: 10,
   },
   resultCount: { color: colors.textSecondary, fontSize: 12 },
-  activeFilter: { color: colors.accent, fontSize: 12, fontWeight: '700' },
 }));

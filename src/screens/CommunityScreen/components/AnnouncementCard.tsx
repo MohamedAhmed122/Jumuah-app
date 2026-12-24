@@ -1,7 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { announcementPlainText } from '@src/api/announcements';
+import { announcementSummary, isClassAnnouncement } from '@src/api/announcements';
+import { ClassScheduleSummary } from '@components/ClassScheduleSummary';
 import { resolveMediaUrl } from '@src/api/media';
 import { useThemeColors, useThemedStyles } from '@src/hooks/useTheme';
 import type { AnnouncementCardProps } from '../CommunityScreen.types';
@@ -15,6 +16,8 @@ export function AnnouncementCard({ item, locationName, onPress }: AnnouncementCa
   const location = item.locationType === 'outside'
     ? item.outsideLocation?.address
     : locationName || t('community.at_mosque');
+  const isClass = isClassAnnouncement(item);
+  const categoryLabel = item.category ?? (isClass ? t('community.class') : undefined);
   return (
     <TouchableOpacity style={[styles.card, item.isPinned && styles.pinnedCard]} onPress={onPress} activeOpacity={0.82}>
       {item.isPinned && <View style={styles.pinRail} />}
@@ -26,6 +29,7 @@ export function AnnouncementCard({ item, locationName, onPress }: AnnouncementCa
       <View style={styles.body}>
         <View style={styles.meta}>
           {item.isPinned && <PinnedBadge label={t('community.pinned')} />}
+          {!!categoryLabel && <Text style={styles.category} numberOfLines={1}>{categoryLabel}</Text>}
           <Text style={styles.date}>{displayAnnouncementDate(item.date)}</Text>
           {!!item.eventDate && (
             <View style={styles.event}>
@@ -35,7 +39,9 @@ export function AnnouncementCard({ item, locationName, onPress }: AnnouncementCa
           )}
         </View>
         <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
-        <Text style={styles.description} numberOfLines={2}>{announcementPlainText(item.descriptionHtml)}</Text>
+        {isClass ? <ClassScheduleSummary announcement={item} compact /> : (
+          <Text style={styles.description} numberOfLines={2}>{announcementSummary(item)}</Text>
+        )}
         {!!location && <CardLocation outside={item.locationType === 'outside'} location={location} />}
       </View>
     </TouchableOpacity>

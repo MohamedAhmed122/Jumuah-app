@@ -16,7 +16,6 @@ export const themedStyles = createThemedStyles((colors) => ({
   },
   offerText: { flex: 1 },
   offerTitle: { color: colors.onAccent, fontSize: 16, fontWeight: '800' },
-  offerCode: { color: colors.onAccent, fontSize: 12, fontWeight: '600', marginTop: 2 },
   price: {
     flexDirection: 'row', alignItems: 'center', gap: 9, borderWidth: 1,
     borderColor: colors.border, backgroundColor: colors.surface, borderRadius: 12, padding: 12,

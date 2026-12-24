@@ -1,3 +1,4 @@
+import { StyleSheet } from 'react-native';
 import { createThemedStyles } from '@src/theme';
 
 export const themedStyles = createThemedStyles((colors) => ({
@@ -7,3 +8,7 @@ export const themedStyles = createThemedStyles((colors) => ({
     alignItems: 'center', justifyContent: 'center',
   },
 }));
+
+export function createSlideStyle(width: number) {
+  return StyleSheet.create({ slide: { width } });
+}

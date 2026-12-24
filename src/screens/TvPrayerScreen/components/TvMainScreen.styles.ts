@@ -21,5 +21,6 @@ export const themedStyles = createThemedStyles((colors) => ({
   nextName: { color: colors.accent, fontSize: 150, fontWeight: '900', lineHeight: 158 },
   offline: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   offlineText: { color: colors.textSecondary, fontSize: 24 },
+  timezoneText: { color: colors.warning, flexShrink: 1, fontSize: 24 },
   screen: { flex: 1, gap: 40, paddingBottom: 72, paddingHorizontal: 72, paddingTop: 56 },
 }));

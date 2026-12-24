@@ -1,10 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { HalalPlace } from '@src/api/locations';
-
-export type PlaceType = 'all' | HalalPlace['category'];
+import type { BusinessSection, HalalPlace } from '@src/api/locations';
 
 export interface Filters {
-  placeType: PlaceType;
   foodCategories: string[];
   discountOnly: boolean;
   minPrice: number;
@@ -12,12 +9,39 @@ export interface Filters {
 }
 
 export interface HalalPlaceResult extends HalalPlace {
-  distanceKm: number;
+  distanceKm: number | null;
 }
 
 export type SetFilters = Dispatch<SetStateAction<Filters>>;
 
-export interface PlaceTypeOption {
-  value: PlaceType;
+export interface CategoryChip {
+  id: string | null;
   label: string;
+}
+
+export interface BusinessQuery {
+  categoryId: string | null;
+  city: string;
+  search: string;
+  section: BusinessSection;
+}
+
+export interface SectionTab {
+  label: string;
+  value: BusinessSection;
+}
+
+export interface BusinessCardView {
+  averagePrice: string | null;
+  categoryLine: string;
+  discountBadge: string | null;
+  distance: string | null;
+  foodCategories: string | null;
+  id: string;
+  image: string | null;
+  locationIcon: 'truck-fast-outline' | 'map-marker-outline';
+  locationLine: string;
+  name: string;
+  open: boolean | null;
+  promo: string | null;
 }

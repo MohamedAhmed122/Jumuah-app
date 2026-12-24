@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 import { FlatList, RefreshControl } from 'react-native';
 import type { TFunction } from 'i18next';
 import { useThemeColors } from '@src/hooks/useTheme';
-import type { HalalPlaceResult } from '../HalalPlacesScreen.types';
+import type { BusinessCardView } from '../HalalPlacesScreen.types';
 import { HalalPlaceCard } from './HalalPlaceCard';
 import { HalalPlacesState } from './HalalPlacesState';
 import { styles } from './HalalPlacesList.styles';
 
 interface Props {
-  places: HalalPlaceResult[];
+  places: BusinessCardView[];
   refreshing: boolean;
   onRefresh: () => void;
   t: TFunction;
@@ -33,7 +33,7 @@ export function HalalPlacesList({ places, refreshing, onRefresh, t }: Props) {
       ListEmptyComponent={<HalalPlacesState type="empty" t={t} />}
       renderItem={({ item }) => (
         <HalalPlaceCard
-          item={item}
+          view={item}
           t={t}
           onPress={() => router.push({
             pathname: '/item/[type]/[id]',

@@ -13,14 +13,9 @@ export function htmlToPlainText(html: string): string {
     .trim();
 }
 
-export function isOpenNow(hours?: string): boolean | null {
-  if (!hours) return null;
-  const match = hours.match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
-  if (!match) return null;
-  const [, openHour, openMinute, closeHour, closeMinute] = match.map(Number);
-  const now = new Date();
-  const current = now.getHours() * 60 + now.getMinutes();
-  return current >= openHour * 60 + openMinute && current < closeHour * 60 + closeMinute;
+export function descriptionParagraphs(html?: string): string[] {
+  if (!html) return [];
+  return htmlToPlainText(html).split(/\n\n+/).map((paragraph) => paragraph.trim()).filter(Boolean);
 }
 
 export function buildDirectionsUrl(item: DetailItem): string {

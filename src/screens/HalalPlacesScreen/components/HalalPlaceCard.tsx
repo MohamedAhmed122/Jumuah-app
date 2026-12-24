@@ -3,26 +3,23 @@ import { Image, Text, TouchableOpacity, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import { resolveMediaUrl } from '@src/api/media';
 import { useThemeColors, useThemedStyles } from '@src/hooks/useTheme';
-import type { HalalPlaceResult } from '../HalalPlacesScreen.types';
-import { isOpenNow } from '../HalalPlacesScreen.utils';
+import type { BusinessCardView } from '../HalalPlacesScreen.types';
 import { createOpenStyle, themedStyles } from './HalalPlaceCard.styles';
 
-interface Props { item: HalalPlaceResult; onPress: () => void; t: TFunction }
-type FoodMetaProps = Pick<Props, 'item' | 't'>;
+interface Props { view: BusinessCardView; onPress: () => void; t: TFunction }
 
-export function HalalPlaceCard({ item, onPress, t }: Props) {
+export function HalalPlaceCard({ view, onPress, t }: Props) {
   const styles = useThemedStyles(themedStyles);
   const colors = useThemeColors();
-  const open = isOpenNow(item.hours);
   return (
     <TouchableOpacity
-      style={[styles.card, item.discountPercent ? styles.cardOffer : null]}
+      style={[styles.card, view.discountBadge ? styles.cardOffer : null]}
       activeOpacity={0.84}
       onPress={onPress}
     >
-      {!!item.discountPercent && <View style={styles.offerRail} />}
-      {item.image ? (
-        <Image source={{ uri: resolveMediaUrl(item.image) }} style={styles.image} resizeMode="cover" />
+      {!!view.discountBadge && <View style={styles.offerRail} />}
+      {view.image ? (
+        <Image source={{ uri: resolveMediaUrl(view.image) }} style={styles.image} resizeMode="cover" />
       ) : (
         <View style={styles.imageFallback}>
           <MaterialCommunityIcons name="storefront-outline" size={30} color={colors.accent} />
@@ -30,37 +27,33 @@ export function HalalPlaceCard({ item, onPress, t }: Props) {
       )}
       <View style={styles.body}>
         <View style={styles.topRow}>
-          <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
-          {!!item.discountPercent && (
-            <View style={styles.discountBadge}>
-              <Text style={styles.discountText}>{t('map.discount_off', { discount: item.discountPercent })}</Text>
-            </View>
+          <Text style={styles.name} numberOfLines={1}>{view.name}</Text>
+          {!!view.discountBadge && (
+            <View style={styles.discountBadge}><Text style={styles.discountText}>{view.discountBadge}</Text></View>
           )}
         </View>
-        <Text style={styles.type}>{t(`map.${item.category}`)}</Text>
-        <View style={styles.addressRow}>
-          <MaterialCommunityIcons name="map-marker-outline" size={14} color={colors.accent} />
-          <Text style={styles.address} numberOfLines={1}>{item.address}</Text>
-        </View>
+        {!!view.categoryLine && <Text style={styles.type} numberOfLines={1}>{view.categoryLine}</Text>}
+        {!!view.locationLine && (
+          <View style={styles.addressRow}>
+            <MaterialCommunityIcons name={view.locationIcon} size={14} color={colors.accent} />
+            <Text style={styles.address} numberOfLines={1}>{view.locationLine}</Text>
+          </View>
+        )}
         <View style={styles.meta}>
-          <Text style={styles.distance}>{t('map.distance', { km: item.distanceKm.toFixed(1) })}</Text>
-          {open !== null && <Text style={[styles.open, createOpenStyle(colors, open)]}>{open ? t('map.open_now') : t('map.closed')}</Text>}
+          {!!view.distance && <Text style={styles.distance}>{view.distance}</Text>}
+          {view.open !== null && (
+            <Text style={[styles.open, createOpenStyle(colors, view.open)]}>{view.open ? t('map.open_now') : t('map.closed')}</Text>
+          )}
         </View>
-        <FoodMeta item={item} t={t} />
-        {!!item.promoCode && <Text style={styles.promo}>{t('map.promo_code', { code: item.promoCode })}</Text>}
+        {(!!view.foodCategories || !!view.averagePrice) && (
+          <View style={styles.foodMeta}>
+            {!!view.foodCategories && <Text style={styles.foodCategories} numberOfLines={1}>{view.foodCategories}</Text>}
+            {!!view.averagePrice && <Text style={styles.price}>{view.averagePrice}</Text>}
+          </View>
+        )}
+        {!!view.promo && <Text style={styles.promo} numberOfLines={1}>{view.promo}</Text>}
       </View>
       <MaterialCommunityIcons name="chevron-right" size={20} color={colors.border} />
     </TouchableOpacity>
-  );
-}
-
-function FoodMeta({ item, t }: FoodMetaProps) {
-  const styles = useThemedStyles(themedStyles);
-  if (!item.foodCategories?.length && item.averageMealCost == null) return null;
-  return (
-    <View style={styles.foodMeta}>
-      {!!item.foodCategories?.length && <Text style={styles.foodCategories} numberOfLines={1}>{item.foodCategories.slice(0, 3).join(' • ')}</Text>}
-      {item.averageMealCost != null && <Text style={styles.price}>{t('map.average_for_one', { price: item.averageMealCost.toFixed(0) })}</Text>}
-    </View>
   );
 }

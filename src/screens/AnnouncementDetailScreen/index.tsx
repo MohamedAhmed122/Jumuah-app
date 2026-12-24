@@ -1,4 +1,5 @@
 import { ScrollView, View } from 'react-native';
+import { ClassScheduleSummary } from '@components/ClassScheduleSummary';
 import { useThemedStyles } from '@src/hooks/useTheme';
 import { AnnouncementBody } from './components/AnnouncementBody';
 import { AnnouncementHero } from './components/AnnouncementHero';
@@ -19,11 +20,13 @@ export default function AnnouncementDetailScreen() {
       <AnnouncementNavigation canShare={!!data.announcement} onBack={actions.goBack} onShare={actions.share} />
       {data.loading && <AnnouncementState type="loading" onBack={actions.goBack} t={t} />}
       {data.error && !data.loading && <AnnouncementState type="error" onBack={actions.goBack} t={t} />}
+      {data.missing && !data.loading && <AnnouncementState type="missing" onBack={actions.goBack} t={t} />}
       {!!data.announcement && !data.loading && (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={dynamicStyles.scroll}>
           <AnnouncementHero image={data.announcement.image} />
           <View style={styles.content}>
             <AnnouncementMetadata announcement={data.announcement} t={t} />
+            <ClassScheduleSummary announcement={data.announcement} />
             <AnnouncementLocation
               locationType={data.announcement.locationType}
               outsideAddress={data.announcement.outsideLocation?.address}

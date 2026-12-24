@@ -43,5 +43,12 @@ sqlite.execSync(`
     fetched_at TEXT NOT NULL
   );
 `);
+sqlite.execSync(`
+  CREATE TABLE IF NOT EXISTS tv_snapshots (
+    key TEXT PRIMARY KEY NOT NULL,
+    data TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
+  );
+`);
 
 export const db = drizzle(sqlite, { schema });

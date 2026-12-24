@@ -3,10 +3,12 @@ import type { Mosque } from '@src/api/locations';
 import { useThemeName } from '@src/hooks/useTheme';
 import { TV_ANNOUNCEMENT_SECONDS, useSettingsStore } from '@src/stores/settingsStore';
 import { TV_LANGUAGES } from '../TvPrayerScreen.constants';
+import { toSyncView } from '../TvPrayerScreen.sync';
+import type { TvSyncState } from './useTvOfflineData';
 
 export type TvMenuOptions = ReturnType<typeof useTvMenuOptions>;
 
-export function useTvMenuOptions(mosques: Mosque[]) {
+export function useTvMenuOptions(mosques: Mosque[], sync: TvSyncState, todayKey: string) {
   const { t } = useTranslation();
   const themeName = useThemeName();
   const settings = useSettingsStore();
@@ -32,6 +34,7 @@ export function useTvMenuOptions(mosques: Mosque[]) {
       selected: enabled === settings.tvAnnouncementsEnabled,
       onPress: () => { void settings.setTvAnnouncementsEnabled(enabled); },
     })),
+    sync: { ...toSyncView(sync, todayKey, settings.appLanguage, t), onPress: sync.requestSync },
     duration: {
       enabled: settings.tvAnnouncementsEnabled,
       value: t('tv.seconds_value', { seconds }),

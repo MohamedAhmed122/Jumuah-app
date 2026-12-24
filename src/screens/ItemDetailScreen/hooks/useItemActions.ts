@@ -7,7 +7,7 @@ export function useItemActions(item: DetailItem | null) {
   const share = async () => {
     if (!item) return;
     try {
-      await Share.share({ title: item.name, message: `${item.name}\n${item.address}` });
+      await Share.share({ title: item.name, message: item.address ? `${item.name}\n${item.address}` : item.name });
     } catch {
       return;
     }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as Location from 'expo-location';
 import type { HalalPlace } from '@src/api/locations';
 import { useSettingsStore } from '@src/stores/settingsStore';
+import { placeCityOptions } from '../HalalPlacesScreen.categories';
 import { fallbackCity } from '../HalalPlacesScreen.utils';
 
 export function useHalalCity(places: HalalPlace[]) {
@@ -9,8 +10,7 @@ export function useHalalCity(places: HalalPlace[]) {
   const [selectedCity, setSelectedCity] = useState(preferredHalalCity ?? 'Vilnius');
   const [cityVisible, setCityVisible] = useState(false);
   const safePlaces = useMemo(() => Array.isArray(places) ? places : [], [places]);
-  const cityOptions = useMemo(() => [...new Set(safePlaces.map((place) => place.city).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b)), [safePlaces]);
+  const cityOptions = useMemo(() => placeCityOptions(safePlaces), [safePlaces]);
 
   const detectCity = useCallback(async () => {
     try {

@@ -1,12 +1,11 @@
 import { format } from 'date-fns';
-import type { Mosque, MosquePrayerTime } from '@src/api/locations';
+import type { Mosque } from '@src/api/locations';
+import type { TvTimetable } from '@src/api/tvOffline';
 import { calculatePrayerTimes } from '@src/prayer/calculator';
-import { applyMosquePrayerTimes, calculateIqamaTimes, getActiveJummahTimes } from '@src/prayer/mosqueTimes';
+import { applyMosquePrayerTimes, calculateIqamaTimes, getActiveJummahSessions } from '@src/prayer/mosqueTimes';
 import type { Coordinates } from '@src/stores/settingsStore';
 import { SCHEDULE_ANCHOR_HOUR } from './TvPrayerScreen.constants';
 import type { TvDay } from './TvPrayerScreen.types';
-
-export type TvTimetable = Record<string, MosquePrayerTime['times']>;
 
 export function toDateKey(date: Date): string {
   return format(date, 'yyyy-MM-dd');
@@ -33,7 +32,7 @@ export function buildTvDays(
       date,
       times,
       iqamaTimes: calculateIqamaTimes(times, mosque),
-      jummahTimes: getActiveJummahTimes(mosque, date),
+      jummahSessions: getActiveJummahSessions(mosque, date),
     };
   });
 }
