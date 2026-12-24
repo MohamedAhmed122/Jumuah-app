@@ -7,6 +7,7 @@ export type TvSyncOutcome = 'success' | 'partial' | 'failed';
 
 export interface TvOfflineData {
   announcements: Announcement[];
+  lastServerTime: number | null;
   lastSyncedAt: string | null;
   mosqueId: string | null;
   mosques: Mosque[];

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { syncTvOfflineData, type TvSyncOutcome } from '@src/api/tvOffline';
 import { SYNC_CONFIRMATION_MS } from '../TvPrayerScreen.constants';
 import { useRefreshLoop } from './useRefreshLoop';
+import { useTvClockCheck } from './useTvClockCheck';
 
 export type TvSyncPhase = 'idle' | 'syncing' | 'finished';
 
@@ -11,15 +12,21 @@ export function useTvSync(mosqueId: string | null) {
   const [phase, setPhase] = useState<TvSyncPhase>('idle');
   const [outcome, setOutcome] = useState<TvSyncOutcome | null>(null);
 
+  const restart = useCallback(() => setRequests((current) => current + 1), []);
+  const { checkClock, offset } = useTvClockCheck(restart);
+
   const load = useCallback(async (isActive: () => boolean) => {
-    const result = await syncTvOfflineData(mosqueId).catch((): TvSyncOutcome => 'failed');
+    const [result] = await Promise.all([
+      syncTvOfflineData(mosqueId).catch((): TvSyncOutcome => 'failed'),
+      checkClock(),
+    ]);
     if (isActive()) {
       setOutcome(result);
       setPhase((current) => (current === 'syncing' ? 'finished' : current));
       if (result !== 'failed') setRevision((current) => current + 1);
     }
     return result === 'success';
-  }, [mosqueId]);
+  }, [mosqueId, checkClock]);
 
   useRefreshLoop(load, requests);
 
@@ -32,8 +39,8 @@ export function useTvSync(mosqueId: string | null) {
   const requestSync = useCallback(() => {
     if (phase === 'syncing') return;
     setPhase('syncing');
-    setRequests((current) => current + 1);
-  }, [phase]);
+    restart();
+  }, [phase, restart]);
 
-  return { outcome, phase, requestSync, revision };
+  return { clockOffset: offset, outcome, phase, requestSync, revision };
 }

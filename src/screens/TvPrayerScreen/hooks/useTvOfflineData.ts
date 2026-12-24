@@ -4,7 +4,8 @@ import { useSettingsStore } from '@src/stores/settingsStore';
 import { useTvSync } from './useTvSync';
 
 const EMPTY_DATA: TvOfflineData = {
-  announcements: [], lastSyncedAt: null, mosqueId: null, mosques: [], timetable: {}, timetableEnd: null,
+  announcements: [], lastServerTime: null, lastSyncedAt: null, mosqueId: null, mosques: [], timetable: {},
+  timetableEnd: null,
 };
 
 export function useTvOfflineData() {
@@ -12,7 +13,7 @@ export function useTvOfflineData() {
   const language = useSettingsStore((state) => state.appLanguage);
   const setPreferredMosque = useSettingsStore((state) => state.setPreferredMosque);
   const [data, setData] = useState<TvOfflineData>(EMPTY_DATA);
-  const { outcome, phase, requestSync, revision } = useTvSync(mosqueId);
+  const { clockOffset, outcome, phase, requestSync, revision } = useTvSync(mosqueId);
   const { mosques } = data;
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export function useTvOfflineData() {
   const current = data.mosqueId === mosqueId ? data : { ...EMPTY_DATA, mosques };
   return {
     ...current,
+    clock: { lastServerTime: data.lastServerTime, offset: clockOffset },
     mosque: mosques.find((item) => item.id === mosqueId) ?? null,
     offline: outcome === 'failed' || outcome === 'partial',
     sync: { lastSyncedAt: current.lastSyncedAt, outcome, phase, requestSync, timetableEnd: current.timetableEnd },

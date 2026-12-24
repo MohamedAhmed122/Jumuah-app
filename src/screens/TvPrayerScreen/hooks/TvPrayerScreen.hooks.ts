@@ -4,6 +4,7 @@ import { toHijri } from '@src/prayer/hijri';
 import { useSettingsStore } from '@src/stores/settingsStore';
 import { toAdhkarBreakView, toAdhkarView, toPrayingView } from '../TvPrayerScreen.adhkarView';
 import { getAlertState } from '../TvPrayerScreen.alerts';
+import { isClockWrong } from '../TvPrayerScreen.clock';
 import { buildTvDays, getDisplayDates, toDateKey } from '../TvPrayerScreen.days';
 import {
   deviceTimeZone, formatClockSeconds, formatLongDate, formatTime, mismatchedTimeZone, toPercent,
@@ -29,7 +30,7 @@ export function useTvPrayerScreen() {
   const coordinates = useSettingsStore((state) => state.userCoordinates);
   const announcementsEnabled = useSettingsStore((state) => state.tvAnnouncementsEnabled);
   const slideSeconds = useSettingsStore((state) => state.tvAnnouncementSeconds);
-  const { mosques, mosque, timetable, announcements, offline, sync } = useTvOfflineData();
+  const { mosques, mosque, timetable, announcements, clock, offline, sync } = useTvOfflineData();
   const todayKey = toDateKey(now);
   const dates = useMemo(() => getDisplayDates(new Date(`${todayKey}T12:00:00`)), [todayKey]);
   const slides = useTvAnnouncementSlides({ announcements, language, mosques, now, t });
@@ -62,6 +63,7 @@ export function useTvPrayerScreen() {
       clock: formatTime(now),
       seconds: formatClockSeconds(now),
       offline,
+      clockWarning: isClockWrong({ ...clock, now: now.getTime() }) ? t('tv.clock_wrong') : null,
       timezoneWarning: mismatchedTimeZone(mosque?.timezone, deviceZone)
         ? t('tv.timezone_mismatch', { device: deviceZone, mosque: mosque?.timezone })
         : null,

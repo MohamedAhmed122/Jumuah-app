@@ -19,6 +19,7 @@ interface Props {
 export function TvMainScreen({ header, next, cards, menuOpen, onOpenMenu, t }: Props) {
   const styles = useThemedStyles(themedStyles);
   const colors = useThemeColors();
+  const warning = header.clockWarning ?? header.timezoneWarning;
 
   return (
     <View style={styles.screen}>
@@ -32,10 +33,12 @@ export function TvMainScreen({ header, next, cards, menuOpen, onOpenMenu, t }: P
               <Text style={styles.offlineText}>{t('tv.offline')}</Text>
             </View>
           ) : null}
-          {header.timezoneWarning ? (
+          {warning ? (
             <View style={styles.offline}>
-              <MaterialCommunityIcons name="map-clock-outline" size={26} color={colors.warning} />
-              <Text style={styles.timezoneText} numberOfLines={2}>{header.timezoneWarning}</Text>
+              <MaterialCommunityIcons
+                name={header.clockWarning ? 'clock-alert-outline' : 'map-clock-outline'} size={26} color={colors.warning}
+              />
+              <Text style={styles.warningText} numberOfLines={2}>{warning}</Text>
             </View>
           ) : null}
         </View>

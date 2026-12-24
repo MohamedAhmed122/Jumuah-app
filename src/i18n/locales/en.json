@@ -348,6 +348,7 @@
     "sync_partial": "Some data wasn't updated. Try again.",
     "sync_last": "Last full sync: {{date}}",
     "sync_never": "Not fully synced yet",
+    "clock_wrong": "This TV's clock is wrong. Set the date and time in the TV settings, or prayer times will be wrong.",
     "timetable_until": "Prayer times saved until {{date}}",
     "timetable_missing": "No timetable for today. Times are calculated."
   },

@@ -348,6 +348,7 @@
     "sync_partial": "Dalis duomenų neatnaujinta.",
     "sync_last": "Atnaujinta: {{date}}",
     "sync_never": "Dar neatnaujinta",
+    "clock_wrong": "Televizoriaus laikrodis neteisingas. Nustatykite datą ir laiką televizoriaus nustatymuose, kitaip maldų laikai bus neteisingi.",
     "timetable_until": "Maldų laikai išsaugoti iki {{date}}",
     "timetable_missing": "Šiandien nėra tvarkaraščio. Laikai apskaičiuoti."
   },

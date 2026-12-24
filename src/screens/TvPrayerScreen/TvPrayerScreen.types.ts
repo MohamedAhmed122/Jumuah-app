@@ -68,6 +68,7 @@ export interface TvHeaderView {
   mosqueLine: string;
   dateLine: string;
   clock: string;
+  clockWarning: string | null;
   seconds: string;
   offline: boolean;
   timezoneWarning: string | null;
